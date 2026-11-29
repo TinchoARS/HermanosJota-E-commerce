@@ -1,10 +1,12 @@
 import { useParams, useOutletContext } from 'react-router-dom';
 import ProductDetail from '../components/ProductDetail';
 import { eliminarProducto } from '../services/api';
+import { useCarrito } from '../context/CarritoContext';
 
 const DetallePage = () => {
   const { id } = useParams();
-  const { productos, agregarAlCarrito, cantidadEnCarrito, quitarDelCarrito, recargar } = useOutletContext();
+  const { productos, recargar } = useOutletContext();
+  const { agregarAlCarrito, cantidadEnCarrito, quitarDelCarrito } = useCarrito();
 
   const productoInicial = productos.find((p) => p._id === id);
 

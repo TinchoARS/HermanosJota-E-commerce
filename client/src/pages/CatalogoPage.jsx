@@ -1,9 +1,10 @@
 import { useOutletContext } from 'react-router-dom';
 import ProductList from '../components/ProductList';
+import { useCarrito } from '../context/CarritoContext';
 
 const CatalogoPage = () => {
-  const { productos, loading, error, recargar, agregarAlCarrito, cantidadEnCarrito, filtros, setFiltros } =
-    useOutletContext();
+  const { productos, loading, error, recargar, filtros, setFiltros } = useOutletContext();
+  const { agregarAlCarrito, cantidadEnCarrito } = useCarrito();
 
   return (
     <ProductList

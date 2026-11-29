@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+
+const CarritoContext = createContext(null);
 
 const CLAVE_CARRITO = 'hermanosjota-carrito';
 
@@ -32,7 +34,7 @@ const sinProducto = (carrito, id) => {
   return copia;
 };
 
-const useCarrito = (productos = []) => {
+export function CarritoProvider({ children, productos = [] }) {
   const [carrito, setCarrito] = useState(leerCarrito);
   const [aviso, setAviso] = useState(null);
 
@@ -94,7 +96,7 @@ const useCarrito = (productos = []) => {
     return () => clearTimeout(temporizador);
   }, [aviso]);
 
-  return {
+  const valor = {
     items,
     cantidad,
     total,
@@ -105,6 +107,14 @@ const useCarrito = (productos = []) => {
     quitarDelCarrito,
     vaciarCarrito,
   };
-};
 
-export default useCarrito;
+  return <CarritoContext.Provider value={valor}>{children}</CarritoContext.Provider>;
+}
+
+export function useCarrito() {
+  const contexto = useContext(CarritoContext);
+  if (!contexto) {
+    throw new Error('useCarrito debe utilizarse dentro de un CarritoProvider');
+  }
+  return contexto;
+}

@@ -5,30 +5,19 @@ import Footer from './Footer';
 import AvisoCarrito from './AvisoCarrito';
 import ScrollAlNavegar from './ScrollAlNavegar';
 import useProductos from '../hooks/useProductos';
-import useCarrito from '../hooks/useCarrito';
+import { CarritoProvider, useCarrito } from '../context/CarritoContext';
 
 const FILTROS_INICIALES = { busqueda: '', orden: 'destacados' };
 
-const Layout = () => {
-  const catalogo = useProductos();
-  const carrito = useCarrito(catalogo.productos);
+const LayoutContenido = ({ catalogo }) => {
+  const { aviso, ...accionesCarrito } = useCarrito();
   const [filtros, setFiltros] = useState(FILTROS_INICIALES);
-
-  const { aviso, ...accionesCarrito } = carrito;
 
   return (
     <>
       <ScrollAlNavegar />
 
-      <Navbar
-        cantidadCarrito={carrito.cantidad}
-        itemsCarrito={carrito.items}
-        totalCarrito={carrito.total}
-        onCambiarCantidad={carrito.cambiarCantidad}
-        onQuitarDelCarrito={carrito.quitarDelCarrito}
-        onFinalizarCompra={carrito.vaciarCarrito}
-        onRecargarCatalogo={catalogo.recargar}
-      />
+      <Navbar onRecargarCatalogo={catalogo.recargar} />
 
       <main>
         <Outlet context={{ ...catalogo, ...accionesCarrito, filtros, setFiltros }} />
@@ -38,6 +27,16 @@ const Layout = () => {
 
       <AvisoCarrito aviso={aviso} />
     </>
+  );
+};
+
+const Layout = () => {
+  const catalogo = useProductos();
+
+  return (
+    <CarritoProvider productos={catalogo.productos}>
+      <LayoutContenido catalogo={catalogo} />
+    </CarritoProvider>
   );
 };
 
