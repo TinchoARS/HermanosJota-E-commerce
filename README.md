@@ -176,12 +176,14 @@ HermanosJota-E-commerce/
 ├── client/
 │   ├── index.html
 │   ├── vite.config.js
+│   ├── jest.config.cjs            # Jest con jsdom y los mocks de jest/
+│   ├── babel.config.cjs           # Para que Jest entienda JSX e import/export
 │   ├── vercel.json                # Rewrite de SPA: toda ruta sirve index.html
 │   ├── .env                       # URL de la API (no se sube al repo)
 │   ├── .env.example               # Plantilla con VITE_API_URL local
 │   ├── public/
 │   │   └── og-image.jpg
-│   ├── jest/                      # Setup y mocks para Jest (import.meta.env, CSS)
+│   ├── jest/                      # Setup de Jest y mocks de config/api.js y de las imágenes
 │   ├── src/
 │   │   ├── main.jsx               # BrowserRouter + AuthProvider
 │   │   ├── App.jsx                # Rutas públicas y protegidas
@@ -202,19 +204,22 @@ HermanosJota-E-commerce/
 │   │   │   ├── Layout.jsx         # Navbar + Outlet + Footer + CarritoProvider
 │   │   │   ├── Navbar.jsx
 │   │   │   ├── ProtectedRoute.jsx
+│   │   │   ├── ProtectedRoute.test.jsx
 │   │   │   ├── CarritoPanel.jsx
 │   │   │   ├── Hero.jsx
 │   │   │   ├── Footer.jsx
 │   │   │   ├── ContactForm.jsx
 │   │   │   ├── ProductList.jsx
 │   │   │   ├── ProductCard.jsx
+│   │   │   ├── ProductCard.test.jsx
 │   │   │   ├── ProductDetail.jsx
 │   │   │   ├── ProductForm.jsx
 │   │   │   ├── AvisoCarrito.jsx
 │   │   │   └── ScrollAlNavegar.jsx
 │   │   ├── context/
 │   │   │   ├── AuthContext.jsx
-│   │   │   └── CarritoContext.jsx
+│   │   │   ├── CarritoContext.jsx
+│   │   │   └── CarritoContext.test.jsx
 │   │   ├── config/
 │   │   │   └── api.js             # URL base de la API
 │   │   ├── services/
@@ -383,6 +388,16 @@ Queda disponible en `http://localhost:5173`.
 
 > Necesitás las dos terminales corriendo a la vez: el frontend no tiene los productos adentro, los pide a la API en cada carga.
 
+Otros scripts del frontend, también desde `client`:
+
+```bash
+npm run lint       # revisa el código con oxlint
+npm run build      # build de producción en client/dist, el mismo que genera Vercel
+npm run preview    # sirve ese build en http://localhost:4173
+```
+
+El build toma `VITE_API_URL` del `client/.env`. Si querés probar el preview contra la API local, sumá `http://localhost:4173` a `CORS_ORIGIN` en tu `backend/.env`, porque el `.env.example` trae solo el 5173.
+
 ### 3. Seed (carga inicial del catálogo)
 
 La base compartida ya tiene cargados los 11 productos del catálogo, así que **no hace falta correrlo** para trabajar.
@@ -443,7 +458,9 @@ Cubre `ProductCard`, `ProtectedRoute` (sin sesión redirige) y `CarritoContext` 
 - Build / start de la API en Render: `npm install` / `npm start`. Autodeploy desde `main`. La config también está en `render.yaml`.
 - En MongoDB Atlas, **Network Access** tiene que permitir `0.0.0.0/0`, porque Render (y antes Vercel) no tienen IPs fijas.
 - El frontend necesita el rewrite de `client/vercel.json`: sin él, recargar la página en `/productos/abc` daría 404, porque esa ruta la resuelve React Router y no existe como archivo.
-- Si cambia la URL del front, hay que sumarla a `CORS_ORIGIN` en Render.
+- Vercel solo construye `main`. El proyecto tiene un *Ignored Build Step* que cancela los deploys del resto de las ramas, así que no hay previews.
+- Si cambia la URL del front, o si algún día se activan los previews (cada uno tiene su propia URL), hay que sumar la URL nueva a `CORS_ORIGIN` en Render.
+- Antes del Sprint 8 la API estaba en Vercel, en el proyecto `hermanosjota-api`. Ese proyecto quedó pausado y desconectado del repo, así que ya no se despliega con cada push a `main` y su URL responde 503. Sigue creado, por si hubiera que reactivarlo.
 
 ---
 
