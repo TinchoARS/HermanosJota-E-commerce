@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import logo from '../assets/logo.svg';
 import CarritoPanel from './CarritoPanel';
 import { useAuth } from '../context/AuthContext';
+import { useCarrito } from '../context/CarritoContext';
 
 const SECCIONES_PUBLICAS = [
   { ruta: '/', texto: 'INICIO', end: true },
@@ -10,21 +11,14 @@ const SECCIONES_PUBLICAS = [
   { ruta: '/contacto', texto: 'CONTACTO' },
 ];
 
-const Navbar = ({
-  cantidadCarrito,
-  itemsCarrito = [],
-  totalCarrito = 0,
-  onCambiarCantidad,
-  onQuitarDelCarrito,
-  onFinalizarCompra,
-  onRecargarCatalogo,
-}) => {
+const Navbar = ({ onRecargarCatalogo }) => {
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const contenedorCarrito = useRef(null);
   const botonCarrito = useRef(null);
   const [scrolleado, setScrolleado] = useState(false);
 
   const { usuario, cargando, logout } = useAuth();
+  const { cantidad } = useCarrito();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -73,7 +67,7 @@ const Navbar = ({
           className="navbar-cart-btn"
           onClick={() => setCarritoAbierto((abierto) => !abierto)}
           aria-expanded={carritoAbierto}
-          aria-label={`Carrito, ${cantidadCarrito} ${cantidadCarrito === 1 ? 'producto' : 'productos'}`}
+          aria-label={`Carrito, ${cantidad} ${cantidad === 1 ? 'producto' : 'productos'}`}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -91,20 +85,14 @@ const Navbar = ({
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
           </svg>
           <span className="navbar-cart-label">Carrito</span>
-          <span className="cart-badge">{cantidadCarrito}</span>
+          <span className="cart-badge">{cantidad}</span>
         </button>
 
         {carritoAbierto && (
-         <CarritoPanel
-         items={itemsCarrito}
-         cantidad={cantidadCarrito}
-         total={totalCarrito}
-         onCambiarCantidad={onCambiarCantidad}
-         onQuitar={onQuitarDelCarrito}
-         onFinalizarCompra={onFinalizarCompra}
-         onRecargarCatalogo={onRecargarCatalogo}
-         onCerrar={() => setCarritoAbierto(false)}
-       />
+          <CarritoPanel
+            onRecargarCatalogo={onRecargarCatalogo}
+            onCerrar={() => setCarritoAbierto(false)}
+          />
         )}
       </div>
 

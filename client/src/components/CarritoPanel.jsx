@@ -1,25 +1,25 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useCarrito } from '../context/CarritoContext';
 import { crearPedido } from '../services/api';
 import formatPrice from '../utils/formatPrice';
 import mensajeError from '../utils/mensajeError';
 
-const CarritoPanel = ({
-  items,
-  cantidad,
-  total,
-  onCambiarCantidad,
-  onQuitar,
-  onFinalizarCompra,
-  onRecargarCatalogo,
-  onCerrar,
-}) => {
+const CarritoPanel = ({ onRecargarCatalogo, onCerrar }) => {
   const [pedidoConfirmado, setPedidoConfirmado] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [errorCompra, setErrorCompra] = useState('');
 
   const { usuario, logout } = useAuth();
+  const {
+    items,
+    cantidad,
+    total,
+    cambiarCantidad,
+    quitarDelCarrito,
+    vaciarCarrito,
+  } = useCarrito();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -45,7 +45,7 @@ const CarritoPanel = ({
       const respuesta = await crearPedido(itemsPayload);
       const pedido = respuesta?.pedido ?? respuesta;
 
-      onFinalizarCompra();
+      vaciarCarrito();
       onRecargarCatalogo?.();
       setPedidoConfirmado(pedido);
     } catch (err) {
@@ -109,7 +109,7 @@ const CarritoPanel = ({
                   <button
                     type="button"
                     className="cantidad__btn"
-                    onClick={() => onCambiarCantidad(item._id, -1)}
+                    onClick={() => cambiarCantidad(item._id, -1)}
                     disabled={enviando}
                     aria-label={`Quitar una unidad de ${item.nombre}`}
                   >
@@ -119,7 +119,7 @@ const CarritoPanel = ({
                   <button
                     type="button"
                     className="cantidad__btn"
-                    onClick={() => onCambiarCantidad(item._id, 1)}
+                    onClick={() => cambiarCantidad(item._id, 1)}
                     disabled={enviando || item.cantidad >= item.stock}
                     aria-label={`Sumar una unidad de ${item.nombre}`}
                   >
@@ -130,7 +130,7 @@ const CarritoPanel = ({
                 <button
                   type="button"
                   className="carrito-panel__quitar"
-                  onClick={() => onQuitar(item._id)}
+                  onClick={() => quitarDelCarrito(item._id)}
                   disabled={enviando}
                 >
                   Quitar
