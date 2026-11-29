@@ -1,27 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import logo from '../assets/logo.svg';
 import CarritoPanel from './CarritoPanel';
+import { useAuth } from '../context/AuthContext';
+import { useCarrito } from '../context/CarritoContext';
 
-const SECCIONES = [
+const SECCIONES_PUBLICAS = [
   { ruta: '/', texto: 'INICIO', end: true },
   { ruta: '/productos', texto: 'CATÁLOGO' },
   { ruta: '/contacto', texto: 'CONTACTO' },
 ];
 
-const Navbar = ({
-  cantidadCarrito,
-  itemsCarrito = [],
-  totalCarrito = 0,
-  onCambiarCantidad,
-  onQuitarDelCarrito,
-  onFinalizarCompra,
-}) => {
+const Navbar = ({ onRecargarCatalogo }) => {
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const contenedorCarrito = useRef(null);
   const botonCarrito = useRef(null);
-
   const [scrolleado, setScrolleado] = useState(false);
+
+  const { usuario, cargando, logout } = useAuth();
+  const { cantidad } = useCarrito();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const actualizar = () => setScrolleado(window.scrollY > 8);
@@ -51,6 +49,11 @@ const Navbar = ({
     };
   }, [carritoAbierto]);
 
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <nav className={`navbar${scrolleado ? ' navbar--scrolleado' : ''}`}>
       <Link to="/" className="navbar-logo-container">
@@ -64,17 +67,17 @@ const Navbar = ({
           className="navbar-cart-btn"
           onClick={() => setCarritoAbierto((abierto) => !abierto)}
           aria-expanded={carritoAbierto}
-          aria-label={`Carrito, ${cantidadCarrito} ${cantidadCarrito === 1 ? 'producto' : 'productos'}`}
+          aria-label={`Carrito, ${cantidad} ${cantidad === 1 ? 'producto' : 'productos'}`}
         >
-          <svg 
-            xmlns="http://www.w3.org/2000/svg" 
-            width="22" 
-            height="22" 
-            viewBox="0 0 24 24" 
-            fill="none" 
-            stroke="currentColor" 
-            strokeWidth="2" 
-            strokeLinecap="round" 
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
             strokeLinejoin="round"
           >
             <circle cx="9" cy="21" r="1"></circle>
@@ -82,28 +85,59 @@ const Navbar = ({
             <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
           </svg>
           <span className="navbar-cart-label">Carrito</span>
-          <span className="cart-badge">{cantidadCarrito}</span>
+          <span className="cart-badge">{cantidad}</span>
         </button>
 
         {carritoAbierto && (
           <CarritoPanel
-            items={itemsCarrito}
-            cantidad={cantidadCarrito}
-            total={totalCarrito}
-            onCambiarCantidad={onCambiarCantidad}
-            onQuitar={onQuitarDelCarrito}
-            onFinalizarCompra={onFinalizarCompra}
+            onRecargarCatalogo={onRecargarCatalogo}
             onCerrar={() => setCarritoAbierto(false)}
           />
         )}
       </div>
 
       <ul className="navbar-links">
-        {SECCIONES.map(({ ruta, texto, end }) => (
+        {SECCIONES_PUBLICAS.map(({ ruta, texto, end }) => (
           <li key={ruta}>
-            <NavLink to={ruta} end={end}>{texto}</NavLink>
+            <NavLink to={ruta} end={end}>
+              {texto}
+            </NavLink>
           </li>
         ))}
+
+        {!cargando && usuario && (
+          <>
+            <li>
+              <NavLink to="/admin/crear-producto">CREAR PRODUCTO</NavLink>
+            </li>
+            <li>
+              <NavLink to="/mis-pedidos">MIS PEDIDOS</NavLink>
+            </li>
+            <li>
+              <NavLink to="/perfil">HOLA, {usuario.nombre.toUpperCase()}</NavLink>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="navbar-logout-btn"
+              >
+                SALIR
+              </button>
+            </li>
+          </>
+        )}
+
+        {!cargando && !usuario && (
+          <>
+            <li>
+              <NavLink to="/login">INGRESAR</NavLink>
+            </li>
+            <li>
+              <NavLink to="/registro">REGISTRARSE</NavLink>
+            </li>
+          </>
+        )}
       </ul>
     </nav>
   );
