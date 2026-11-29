@@ -90,7 +90,7 @@ El frontend no tiene productos propios: los pide a la API con `fetch`, centraliz
 **Backend**
 
 - **API REST** de productos, autenticación y pedidos sobre MongoDB Atlas.
-- **Autenticación:** registro y login con bcrypt (salt 10) y JWT (`expiresIn: 7d`). El perfil exige token. El usuario en las respuestas es `{ _id, nombre, email }` (nunca la contraseña).
+- **Autenticación:** registro y login con bcrypt (salt 10) y JWT (`expiresIn: 7d`). El perfil y las rutas que crean, editan o borran productos exigen token. El usuario en las respuestas es `{ _id, nombre, email }` (nunca la contraseña).
 - **Pedidos:** `POST /api/pedidos` y `GET /api/pedidos/mios` protegidos. El usuario sale de `req.usuario`, no del body. Precios y stock se leen de la base; se descuenta stock al crear el pedido.
 - **Validación con Mongoose:** nombre y precio obligatorios, precio y stock no negativos y stock entero. `nombre`, `descripcion` e `imagenUrl` se guardan sin espacios al principio ni al final (`trim`), así que un nombre de solo espacios da `400`. Todos los mensajes de error están en español, incluido cuando el precio o el stock no son números. El `PUT` también valida (`runValidators`).
 - **Solo se guardan los campos del modelo:** lo que llegue en el body fuera de `nombre`, `descripcion`, `precio`, `stock` e `imagenUrl` (por ejemplo `_id` o `createdAt`) se ignora.
@@ -244,16 +244,16 @@ HermanosJota-E-commerce/
 
 Base local: `http://localhost:3000` · En producción: `https://hermanosjota-api.onrender.com`
 
-🔒 = requiere header `Authorization: Bearer <token>`. Sin token válido → `401 { "error": "No autorizado" }`.
+🔒 = requiere header `Authorization: Bearer <token>`. Sin token → `401 { "error": "No autorizado, token no proporcionado" }`; con un token inválido o vencido → `401 { "error": "No autorizado, token inválido o expirado" }`.
 
 | Método | Ruta | Auth | Descripción | Respuesta |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/` | — | Health check | `200` — mensaje de la API |
 | `GET` | `/api/productos` | — | Lista todos los productos | `200` — array de productos |
 | `GET` | `/api/productos/:id` | — | Detalle de un producto | `200` — producto · `400` — id inválido · `404` — no existe |
-| `POST` | `/api/productos` | — | Crea un producto | `201` — producto creado · `400` — datos inválidos |
-| `PUT` | `/api/productos/:id` | — | Actualiza los campos enviados | `200` — producto actualizado · `400` · `404` |
-| `DELETE` | `/api/productos/:id` | — | Elimina un producto | `200` — producto eliminado · `400` · `404` |
+| `POST` | `/api/productos` | 🔒 | Crea un producto | `201` — producto creado · `400` — datos inválidos |
+| `PUT` | `/api/productos/:id` | 🔒 | Actualiza los campos enviados | `200` — producto actualizado · `400` · `404` |
+| `DELETE` | `/api/productos/:id` | 🔒 | Elimina un producto | `200` — producto eliminado · `400` · `404` |
 | `POST` | `/api/auth/registro` | — | Registra un usuario | `201` — `{ token, usuario }` · `400` · `409` si el email ya existe |
 | `POST` | `/api/auth/login` | — | Inicia sesión | `200` — `{ token, usuario }` · `401` si no coinciden |
 | `GET` | `/api/auth/perfil` | 🔒 | Usuario de la sesión | `200` — `{ usuario }` |
@@ -301,7 +301,7 @@ curl -X POST http://localhost:3000/api/auth/login -H "Content-Type: application/
 curl -i http://localhost:3000/api/productos/000000000000000000000000      # 404
 ```
 
-**Postman:** la colección está en `backend/postman/jota-api.postman_collection.json`. Al importarla, la variable `baseUrl` apunta a `http://localhost:3000`. Incluye carpetas de productos, Auth y Pedidos; el login guarda `{{token}}` para las rutas protegidas. Conviene correrla en orden. Para `POST` y `PUT` de productos también hay casos con nombre de solo espacios, stock decimal y precio no numérico, que esperan `400`.
+**Postman:** la colección está en `backend/postman/jota-api.postman_collection.json`. Al importarla, la variable `baseUrl` apunta a `http://localhost:3000`. Tiene cuatro carpetas: Auth, Productos, Errores y Pedidos. Conviene correrla en orden: Auth va primero porque el registro crea un usuario nuevo y guarda `{{token}}`, que las otras carpetas usan para crear, editar y borrar. Productos también prueba que sin token esas rutas dan `401`. Para `POST` y `PUT` de productos también hay casos con nombre de solo espacios, stock decimal y precio no numérico, que esperan `400`. Los usuarios de prueba que deja (`prueba-<número>@example.com`) y sus pedidos se borran con `npm run limpiar-pruebas` desde `backend`.
 
 ---
 

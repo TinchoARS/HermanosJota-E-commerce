@@ -15,7 +15,7 @@
     "transform": {}
   },
   "keywords": [],
-  "author": "Gastón Guber, Martin Fradejas Soria, Cristian Benjamin Cerioni Lanzilotta",
+  "author": "Gastón Guber, Martin Fradejas Soria, Cristian Benjamin Cerioni Lanzilotta, Diego Garcia",
   "license": "ISC",
   "engines": {
     "node": ">=18"
